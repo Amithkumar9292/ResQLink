@@ -1,0 +1,388 @@
+{% extends "base.html" %}
+{% block title %}Agency Response Center{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="container-fluid px-4">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+            <div class="section-header mb-0">
+                <h1 class="section-title">
+                    <i class="fas fa-shield-alt"></i> Agency Response Center
+                </h1>
+                <p class="section-subtitle">
+                    Logged in as <strong class="text-accent">{{ session.get('full_name') }}</strong>
+                    ({{ session.get('role')|title }})
+                </p>
+            </div>
+            <div class="d-flex gap-2 align-items-center flex-wrap">
+                <!-- Offline Simulation Toggle -->
+                <div class="d-flex align-items-center gap-2 card-resq py-2 px-3">
+                    <label class="form-label-resq mb-0" style="font-size:0.75rem;">OFFLINE SIM</label>
+                    <div class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" id="offline-toggle">
+                    </div>
+                    <span class="offline-badge" id="offline-sim-badge">
+                        <i class="fas fa-wifi-slash"></i> Offline
+                    </span>
+                </div>
+                <button class="btn btn-outline-resq btn-sm" onclick="generateDailyReport()">
+                    <i class="fas fa-file-pdf me-1"></i>Daily Report
+                </button>
+                <div class="weather-widget d-none d-lg-flex">
+                    <i class="fas {{ weather.icon }} weather-icon"></i>
+                    <div>
+                        <div class="weather-temp">{{ weather.temperature }}°C</div>
+                        <div class="weather-desc">{{ weather.condition }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <ul class="nav nav-tabs-resq nav-tabs mb-4" id="responderTabs">
+            <li class="nav-item">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#incidentsTab">
+                    <i class="fas fa-exclamation-triangle me-1"></i>Emergency Requests
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#myMissionsTab">
+                    <i class="fas fa-tasks me-1"></i>My Missions
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#resourcesTab">
+                    <i class="fas fa-boxes me-1"></i>Resources
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#mapTab">
+                    <i class="fas fa-map me-1"></i>Map View
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- ═══ EMERGENCY REQUESTS TAB ═══ -->
+            <div class="tab-pane fade show active" id="incidentsTab">
+                <!-- Filters -->
+                <div class="card-resq mb-4">
+                    <form id="responder-filter-form" class="row g-2 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label-resq">Status</label>
+                            <select class="form-select form-select-resq form-select-sm" name="status">
+                                <option value="">All Status</option>
+                                <option value="Pending" {{ 'selected' if status_filter=='Pending' }}>Pending</option>
+                                <option value="Assigned" {{ 'selected' if status_filter=='Assigned' }}>Assigned</option>
+                                <option value="Accepted" {{ 'selected' if status_filter=='Accepted' }}>Accepted</option>
+                                <option value="On The Way" {{ 'selected' if status_filter=='On The Way' }}>On The Way</option>
+                                <option value="Reached" {{ 'selected' if status_filter=='Reached' }}>Reached</option>
+                                <option value="Rescue Completed" {{ 'selected' if status_filter=='Rescue Completed' }}>Completed</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label-resq">Priority</label>
+                            <select class="form-select form-select-resq form-select-sm" name="priority">
+                                <option value="">All Priority</option>
+                                <option value="Critical" {{ 'selected' if priority_filter=='Critical' }}>🔴 Critical</option>
+                                <option value="High" {{ 'selected' if priority_filter=='High' }}>🟠 High</option>
+                                <option value="Medium" {{ 'selected' if priority_filter=='Medium' }}>🔵 Medium</option>
+                                <option value="Low" {{ 'selected' if priority_filter=='Low' }}>🟢 Low</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label-resq">Type</label>
+                            <select class="form-select form-select-resq form-select-sm" name="type">
+                                <option value="">All Types</option>
+                                {% for t in emergency_types %}
+                                <option value="{{ t }}" {{ 'selected' if type_filter==t }}>{{ t }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label-resq">Search</label>
+                            <input type="text" class="form-control form-control-resq form-control-sm"
+                                   name="search" placeholder="Search..." value="{{ search }}">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-resq btn-sm w-100">
+                                <i class="fas fa-filter me-1"></i>Filter
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Quick Priority Filters -->
+                <div class="d-flex gap-2 mb-3 flex-wrap">
+                    <button class="btn btn-sm btn-outline-resq" data-filter-priority="Critical">
+                        🔴 Critical
+                    </button>
+                    <button class="btn btn-sm btn-outline-resq" data-filter-priority="High">
+                        🟠 High
+                    </button>
+                    <button class="btn btn-sm btn-outline-resq" data-filter-status="Pending">
+                        ⏳ Pending
+                    </button>
+                    <button class="btn btn-sm btn-outline-resq" onclick="window.location.href='/responder/'">
+                        ✖ Clear Filters
+                    </button>
+                </div>
+
+                <!-- Incident Cards -->
+                <div class="row g-3">
+                    {% for incident in incidents %}
+                    <div class="col-lg-6">
+                        <div class="incident-card animate-card">
+                            <div class="incident-priority-bar priority-bar-{{ incident.priority_level|lower }}"></div>
+                            <div class="ps-3">
+                                <!-- Header -->
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <h6 class="mb-0" style="font-weight:700;">
+                                            #{{ incident.id }} — {{ incident.emergency_type }}
+                                        </h6>
+                                        <small class="text-muted-resq">
+                                            <i class="fas fa-user me-1"></i>{{ incident.citizen_name or 'Unknown' }}
+                                            <span class="ms-2"><i class="fas fa-phone me-1"></i>{{ incident.citizen_phone or 'N/A' }}</span>
+                                        </small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge badge-resq badge-{{ incident.priority_level|lower }}">
+                                            {{ incident.priority_level }}
+                                        </span>
+                                        <div style="font-size:0.7rem;color:var(--text-muted);margin-top:2px;">
+                                            Score: {{ incident.priority_score }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Description -->
+                                <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:8px;">
+                                    {{ (incident.description or 'No description')[:120] }}
+                                </p>
+
+                                <!-- Meta -->
+                                <div class="d-flex flex-wrap gap-3 mb-3" style="font-size:0.8rem;color:var(--text-muted);">
+                                    <span><i class="fas fa-map-marker-alt me-1 text-accent"></i>{{ incident.address or 'Location recorded' }}</span>
+                                    <span><i class="fas fa-users me-1"></i>{{ incident.num_victims }} victims</span>
+                                    <span><i class="fas fa-cloud me-1"></i>{{ incident.weather_condition or 'Clear' }}</span>
+                                    <span><i class="fas fa-clock me-1"></i>{{ incident.created_at }}</span>
+                                </div>
+
+                                <!-- Status & Actions -->
+                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <span class="badge" style="background:var(--bg-input);color:var(--text-secondary);font-size:0.8rem;">
+                                        {{ incident.status }}
+                                        {% if incident.agency_name %}
+                                        — {{ incident.agency_name }}
+                                        {% endif %}
+                                    </span>
+
+                                    <div class="d-flex gap-1 flex-wrap">
+                                        <button class="btn btn-sm btn-outline-resq"
+                                                data-action="view-timeline" data-incident-id="{{ incident.id }}">
+                                            <i class="fas fa-clock"></i>
+                                        </button>
+
+                                        {% if incident.status == 'Pending' or incident.status == 'Assigned' %}
+                                        <button class="btn btn-sm btn-resq"
+                                                data-action="accept" data-incident-id="{{ incident.id }}">
+                                            <i class="fas fa-check me-1"></i>Accept
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-resq"
+                                                data-action="assign" data-incident-id="{{ incident.id }}">
+                                            <i class="fas fa-share me-1"></i>Assign
+                                        </button>
+                                        {% elif incident.status == 'Accepted' %}
+                                        <button class="btn btn-sm btn-warning-resq"
+                                                data-action="status-update" data-incident-id="{{ incident.id }}"
+                                                data-status="On The Way">
+                                            <i class="fas fa-truck me-1"></i>On The Way
+                                        </button>
+                                        {% elif incident.status == 'On The Way' %}
+                                        <button class="btn btn-sm btn-resq"
+                                                data-action="status-update" data-incident-id="{{ incident.id }}"
+                                                data-status="Reached">
+                                            <i class="fas fa-map-pin me-1"></i>Reached
+                                        </button>
+                                        {% elif incident.status == 'Reached' %}
+                                        <button class="btn btn-sm btn-success-resq"
+                                                data-action="status-update" data-incident-id="{{ incident.id }}"
+                                                data-status="Rescue Completed">
+                                            <i class="fas fa-check-double me-1"></i>Complete
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    {% if not incidents %}
+                    <div class="col-12 text-center py-5">
+                        <i class="fas fa-inbox" style="font-size:4rem;color:var(--text-muted);"></i>
+                        <h5 class="mt-3" style="color:var(--text-muted);">No Emergency Requests</h5>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Pagination -->
+                {% if total_pages > 1 %}
+                <nav class="mt-4">
+                    <ul class="pagination pagination-resq justify-content-center">
+                        {% for p in range(1, total_pages + 1) %}
+                        <li class="page-item {{ 'active' if p == current_page }}">
+                            <a class="page-link" href="?page={{ p }}&status={{ status_filter }}&priority={{ priority_filter }}&type={{ type_filter }}&search={{ search }}">{{ p }}</a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </nav>
+                {% endif %}
+            </div>
+
+            <!-- ═══ MY MISSIONS TAB ═══ -->
+            <div class="tab-pane fade" id="myMissionsTab">
+                {% if my_assignments %}
+                <div class="row g-3">
+                    {% for a in my_assignments %}
+                    <div class="col-lg-6">
+                        <div class="incident-card animate-card">
+                            <div class="incident-priority-bar priority-bar-{{ (a.priority_level or 'medium')|lower }}"></div>
+                            <div class="ps-3">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <h6 class="mb-0" style="font-weight:700;">#{{ a.incident_id }} — {{ a.emergency_type }}</h6>
+                                    <span class="badge badge-resq badge-{{ (a.priority_level or 'medium')|lower }}">{{ a.priority_level or 'N/A' }}</span>
+                                </div>
+                                <p style="font-size:0.85rem;color:var(--text-secondary);">{{ (a.description or '')[:100] }}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="badge" style="background:var(--bg-input);color:var(--text-secondary);">{{ a.status }}</span>
+                                    <div class="d-flex gap-1">
+                                        {% if a.status == 'Assigned' or a.status == 'Accepted' %}
+                                        <button class="btn btn-sm btn-warning-resq"
+                                                data-action="status-update" data-incident-id="{{ a.incident_id }}"
+                                                data-status="On The Way">
+                                            <i class="fas fa-truck me-1"></i>En Route
+                                        </button>
+                                        {% elif a.status == 'On The Way' %}
+                                        <button class="btn btn-sm btn-resq"
+                                                data-action="status-update" data-incident-id="{{ a.incident_id }}"
+                                                data-status="Reached">
+                                            <i class="fas fa-map-pin me-1"></i>Arrived
+                                        </button>
+                                        {% elif a.status == 'Reached' %}
+                                        <button class="btn btn-sm btn-success-resq"
+                                                data-action="status-update" data-incident-id="{{ a.incident_id }}"
+                                                data-status="Rescue Completed">
+                                            <i class="fas fa-check-double me-1"></i>Complete
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-clipboard-list" style="font-size:4rem;color:var(--text-muted);"></i>
+                    <h5 class="mt-3" style="color:var(--text-muted);">No Active Missions</h5>
+                    <p class="text-muted-resq">Accept an emergency request to start a mission</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- ═══ RESOURCES TAB ═══ -->
+            <div class="tab-pane fade" id="resourcesTab">
+                {% if resources %}
+                <div class="row g-3">
+                    {% for r in resources %}
+                    <div class="col-md-4 col-sm-6">
+                        <div class="resource-card animate-card">
+                            {% set icons = {'Ambulance':'fa-ambulance','Fire Truck':'fa-fire-extinguisher','Police Vehicle':'fa-car','Rescue Team':'fa-users','Medical Kit':'fa-medkit'} %}
+                            {% set colors = {'Ambulance':'text-green','Fire Truck':'text-orange','Police Vehicle':'text-accent','Rescue Team':'text-purple','Medical Kit':'text-cyan'} %}
+                            <div class="resource-icon {{ colors.get(r.resource_type, 'text-accent') }}">
+                                <i class="fas {{ icons.get(r.resource_type, 'fa-box') }}"></i>
+                            </div>
+                            <div class="resource-label">{{ r.resource_type }}</div>
+                            <div class="resource-count text-accent">{{ r.available }}<span class="text-muted-resq" style="font-size:0.9rem;">/{{ r.total }}</span></div>
+                            <div style="font-size:0.75rem;color:var(--text-muted);">{{ r.name }}</div>
+                            <div class="progress progress-resq mt-2 mb-2">
+                                {% set pct = (r.available / r.total * 100) if r.total > 0 else 0 %}
+                                <div class="progress-bar {{ 'bg-danger' if pct < 30 else 'bg-warning' if pct < 60 else 'bg-success' }}"
+                                     style="width:{{ pct|int }}%"></div>
+                            </div>
+                            <form class="resource-form">
+                                <input type="hidden" name="resource_id" value="{{ r.id }}">
+                                <div class="row g-1 mb-2">
+                                    <div class="col-6">
+                                        <input type="number" class="form-control form-control-resq form-control-sm"
+                                               name="available" value="{{ r.available }}" min="0" placeholder="Avail">
+                                    </div>
+                                    <div class="col-6">
+                                        <input type="number" class="form-control form-control-resq form-control-sm"
+                                               name="in_use" value="{{ r.in_use }}" min="0" placeholder="In Use">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-outline-resq btn-sm w-100">
+                                    <i class="fas fa-save me-1"></i>Save
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-boxes" style="font-size:4rem;color:var(--text-muted);"></i>
+                    <h5 class="mt-3" style="color:var(--text-muted);">No Resources Assigned</h5>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- ═══ MAP TAB ═══ -->
+            <div class="tab-pane fade" id="mapTab">
+                <div class="card-resq p-0">
+                    <div class="map-container" id="responder-map" style="height:550px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Assign Modal -->
+<div class="modal fade" id="assignModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content modal-content-resq">
+            <div class="modal-header modal-header-resq">
+                <h5 class="modal-title"><i class="fas fa-share text-accent me-2"></i>Assign Incident</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body modal-body-resq">
+                <input type="hidden" id="assign-incident-id">
+                <div class="mb-3">
+                    <label class="form-label-resq">Select Agency</label>
+                    <select class="form-select form-select-resq" id="assign-agency-select">
+                        <option value="">-- Choose Agency --</option>
+                        {% for agency in agencies %}
+                        <option value="{{ agency.id }}">{{ agency.name }} ({{ agency.type }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer modal-footer-resq">
+                <button class="btn btn-outline-resq" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-resq" onclick="submitAssignment()">
+                    <i class="fas fa-paper-plane me-1"></i>Assign
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/responder.js') }}"></script>
+{% endblock %}

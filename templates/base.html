@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ResQLink - Multi Agency Disaster Coordination System. Real-time emergency response, incident tracking, and resource management.">
+    <title>{% block title %}ResQLink{% endblock %} | Multi Agency Disaster Coordination</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome 6 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <!-- Leaflet CSS -->
+    <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loading-screen">
+        <div class="loading-logo">RESQLINK</div>
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Initializing System...</div>
+    </div>
+
+    <!-- Navbar -->
+    {% if request.endpoint != 'auth.login' and request.endpoint != 'auth.register' %}
+    <nav class="navbar navbar-expand-lg navbar-resq">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-satellite-dish"></i>RESQLINK
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                    style="border-color:var(--border-color);">
+                <i class="fas fa-bars" style="color:var(--text-secondary);"></i>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'auth.index' %}active{% endif %}" href="/">
+                            <i class="fas fa-home me-1"></i>Home
+                        </a>
+                    </li>
+
+                    {% if session.get('role') == 'citizen' %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'citizen' in request.path %}active{% endif %}" href="/citizen/">
+                            <i class="fas fa-hand-paper me-1"></i>Citizen Portal
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% if session.get('role') in ['police', 'fire', 'hospital', 'ndrf'] %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'responder' in request.path %}active{% endif %}" href="/responder/">
+                            <i class="fas fa-shield-alt me-1"></i>Response Center
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% if session.get('role') in ['district_admin', 'administrator'] %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'admin' in request.path %}active{% endif %}" href="/admin/">
+                            <i class="fas fa-chart-line me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'auth.about' %}active{% endif %}" href="/about">
+                            <i class="fas fa-info-circle me-1"></i>About
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Right Side -->
+                <div class="d-flex align-items-center gap-2">
+                    <!-- Search -->
+                    {% if session.get('user_id') %}
+                    <div class="search-bar d-none d-lg-block" style="position:relative;width:220px;">
+                        <i class="fas fa-search"></i>
+                        <input type="text" class="form-control form-control-resq form-control-sm"
+                               id="global-search" placeholder="Search incidents..."
+                               autocomplete="off">
+                    </div>
+                    {% endif %}
+
+                    <!-- Offline Badge -->
+                    <span class="offline-badge" id="offline-badge">
+                        <i class="fas fa-wifi-slash"></i> Offline
+                    </span>
+
+                    <!-- Theme Toggle -->
+                    <button class="theme-toggle" id="theme-toggle" title="Toggle Theme">
+                        <i class="fas fa-sun"></i>
+                    </button>
+
+                    <!-- Notifications -->
+                    {% if session.get('user_id') %}
+                    <div class="dropdown">
+                        <button class="theme-toggle position-relative" data-bs-toggle="dropdown"
+                                data-bs-auto-close="outside" title="Notifications">
+                            <i class="fas fa-bell"></i>
+                            <span class="nav-notification-badge notification-count"
+                                  style="{% if unread_notifications == 0 %}display:none;{% endif %}">
+                                {{ unread_notifications }}
+                            </span>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end p-0"
+                             style="width:360px;background:var(--bg-card);border:1px solid var(--border-color);
+                                    border-radius:var(--radius-md);max-height:400px;overflow-y:auto;">
+                            <div class="d-flex justify-content-between align-items-center px-3 py-2"
+                                 style="border-bottom:1px solid var(--border-color);">
+                                <strong style="color:var(--text-primary);font-size:0.9rem;">Notifications</strong>
+                                <a href="#" onclick="markAllNotificationsRead();return false;"
+                                   style="font-size:0.8rem;">Mark all read</a>
+                            </div>
+                            <div id="notification-list"></div>
+                        </div>
+                    </div>
+
+                    <!-- User Menu -->
+                    <div class="dropdown">
+                        <button class="btn btn-sm d-flex align-items-center gap-2" data-bs-toggle="dropdown"
+                                style="background:var(--bg-input);border:1px solid var(--border-color);
+                                       color:var(--text-primary);border-radius:var(--radius-sm);padding:5px 12px;">
+                            <i class="fas fa-user-circle" style="color:var(--accent-blue);"></i>
+                            <span class="d-none d-md-inline" style="font-size:0.85rem;">{{ session.get('full_name', 'User') }}</span>
+                            <i class="fas fa-chevron-down" style="font-size:0.65rem;color:var(--text-muted);"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end"
+                            style="background:var(--bg-card);border:1px solid var(--border-color);">
+                            <li>
+                                <span class="dropdown-item-text" style="color:var(--text-muted);font-size:0.8rem;">
+                                    <i class="fas fa-id-badge me-1"></i>{{ session.get('role', '') | title }}
+                                </span>
+                            </li>
+                            <li><hr class="dropdown-divider" style="border-color:var(--border-color);"></li>
+                            <li>
+                                <a class="dropdown-item" href="/logout"
+                                   style="color:var(--accent-red);font-size:0.9rem;">
+                                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                    {% else %}
+                    <a href="/login" class="btn btn-resq btn-sm">
+                        <i class="fas fa-sign-in-alt me-1"></i>Login
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="toast-container-resq" style="position:fixed;top:80px;right:20px;z-index:9999;">
+        {% for category, message in messages %}
+        <div class="toast-resq {{ category }} alert-dismissible">
+            <i class="fas {{ 'fa-check-circle' if category == 'success' else 'fa-exclamation-triangle' if category == 'warning' else 'fa-exclamation-circle' if category == 'danger' else 'fa-info-circle' }}"
+               style="font-size:1.2rem;"></i>
+            <span style="flex:1;font-size:0.9rem;">{{ message }}</span>
+            <i class="fas fa-times" style="cursor:pointer;color:var(--text-muted);"
+               onclick="this.parentElement.remove()"></i>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    {% block content %}{% endblock %}
+
+    <!-- Footer -->
+    {% if request.endpoint != 'auth.login' and request.endpoint != 'auth.register' %}
+    <footer class="footer-resq">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6 text-md-start">
+                    <strong style="color:var(--accent-blue);">ResQLink</strong> v{{ app_version }}
+                    &mdash; Multi Agency Disaster Coordination System
+                </div>
+                <div class="col-md-6 text-md-end mt-2 mt-md-0">
+                    <span style="color:var(--text-muted);">
+                        Built with <i class="fas fa-heart text-red"></i> using Flask &amp; Python
+                    </span>
+                </div>
+            </div>
+        </div>
+    </footer>
+    {% endif %}
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/map.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

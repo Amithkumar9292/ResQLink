@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container position-relative" style="z-index:2;">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <div class="mb-3">
+                    <span class="badge badge-resq" style="background:rgba(0,212,255,0.15);color:var(--accent-blue);
+                          font-size:0.8rem;padding:0.4rem 1rem;">
+                        <i class="fas fa-satellite-dish me-1"></i> AI-Powered Disaster Response
+                    </span>
+                </div>
+                <h1 class="hero-title">
+                    Multi Agency<br>
+                    Disaster<br>
+                    <span style="background:var(--gradient-primary);-webkit-background-clip:text;
+                                 -webkit-text-fill-color:transparent;background-clip:text;">
+                        Coordination
+                    </span>
+                </h1>
+                <p class="hero-subtitle">
+                    ResQLink connects citizens with emergency agencies in real-time.
+                    AI-powered priority scoring, automatic nearest-agency assignment,
+                    and live incident tracking — all in one unified platform.
+                </p>
+                <div class="d-flex gap-3 flex-wrap">
+                    {% if session.get('user_id') %}
+                        {% if session.get('role') == 'citizen' %}
+                        <a href="/citizen/" class="btn btn-sos">
+                            <i class="fas fa-exclamation-triangle me-2"></i>Emergency SOS
+                        </a>
+                        {% elif session.get('role') in ['police','fire','hospital','ndrf'] %}
+                        <a href="/responder/" class="btn btn-resq btn-lg">
+                            <i class="fas fa-shield-alt me-2"></i>Response Center
+                        </a>
+                        {% else %}
+                        <a href="/admin/" class="btn btn-resq btn-lg">
+                            <i class="fas fa-chart-line me-2"></i>Dashboard
+                        </a>
+                        {% endif %}
+                    {% else %}
+                    <a href="/login" class="btn btn-resq btn-lg">
+                        <i class="fas fa-sign-in-alt me-2"></i>Get Started
+                    </a>
+                    <a href="/about" class="btn btn-outline-resq btn-lg">
+                        <i class="fas fa-info-circle me-2"></i>Learn More
+                    </a>
+                    {% endif %}
+                </div>
+
+                <div class="hero-stats">
+                    <div class="hero-stat animate-card">
+                        <div class="hero-stat-number" data-counter="24">0</div>
+                        <div class="hero-stat-label">Active Agencies</div>
+                    </div>
+                    <div class="hero-stat animate-card">
+                        <div class="hero-stat-number" data-counter="150">0</div>
+                        <div class="hero-stat-label">Incidents Resolved</div>
+                    </div>
+                    <div class="hero-stat animate-card">
+                        <div class="hero-stat-number" data-counter="98">0</div>
+                        <div class="hero-stat-label">Response Rate %</div>
+                    </div>
+                    <div class="hero-stat animate-card">
+                        <div class="hero-stat-number" data-counter="12">0</div>
+                        <div class="hero-stat-label">Avg Response (min)</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block">
+                <div class="text-center" style="animation: hero-in 1s ease-out 0.6s both;">
+                    <div style="width:380px;height:380px;margin:0 auto;border-radius:50%;
+                                background:radial-gradient(circle, rgba(0,212,255,0.1) 0%, transparent 70%);
+                                display:flex;align-items:center;justify-content:center;">
+                        <div style="font-size:10rem;opacity:0.9;">🛡️</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5" style="background:var(--bg-secondary);">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 style="font-weight:800;font-size:2.2rem;">
+                <span class="text-accent">Powerful</span> Features
+            </h2>
+            <p class="text-muted-resq mt-2">Everything you need for effective disaster coordination</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Feature 1 -->
+            <div class="col-md-4">
+                <div class="card-resq h-100 animate-card">
+                    <div class="stat-icon blue mb-3" style="width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;">
+                        <i class="fas fa-brain fa-lg"></i>
+                    </div>
+                    <h5 style="font-weight:700;">AI Priority Scoring</h5>
+                    <p style="color:var(--text-secondary);font-size:0.9rem;">
+                        Local AI engine automatically classifies emergencies as Critical, High, Medium, or Low
+                        based on type, victims, severity, time, and weather.
+                    </p>
+                </div>
+            </div>
+            <!-- Feature 2 -->
+            <div class="col-md-4">
+                <div class="card-resq h-100 animate-card">
+                    <div class="stat-icon green mb-3" style="width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;">
+                        <i class="fas fa-map-marked-alt fa-lg"></i>
+                    </div>
+                    <h5 style="font-weight:700;">Live Disaster Map</h5>
+                    <p style="color:var(--text-secondary);font-size:0.9rem;">
+                        Real-time Leaflet map showing incidents, agencies, hospitals, relief camps,
+                        and safe zones with custom markers and routes.
+                    </p>
+                </div>
+            </div>
+            <!-- Feature 3 -->
+            <div class="col-md-4">
+                <div class="card-resq h-100 animate-card">
+                    <div class="stat-icon orange mb-3" style="width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;">
+                        <i class="fas fa-bolt fa-lg"></i>
+                    </div>
+                    <h5 style="font-weight:700;">Automatic Assignment</h5>
+                    <p style="color:var(--text-secondary);font-size:0.9rem;">
+                        Nearest agency logic using Haversine distance formula. Incidents auto-assigned
+                        to the closest appropriate responder.
+                    </p>
+                </div>
+            </div>
+            <!-- Feature 4 -->
+            <div class="col-md-4">
+                <div class="card-resq h-100 animate-card">
+                    <div class="stat-icon red mb-3" style="width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;">
+                        <i class="fas fa-shield-alt fa-lg"></i>
+                    </div>
+                    <h5 style="font-weight:700;">Multi-Agency Response</h5>
+                    <p style="color:var(--text-secondary);font-size:0.9rem;">
+                        Unified dashboard for Police, Fire, Hospital, and NDRF with mission workflow,
+                        resource tracking, and daily reports.
+                    </p>
+                </div>
+            </div>
+            <!-- Feature 5 -->
+            <div class="col-md-4">
+                <div class="card-resq h-100 animate-card">
+                    <div class="stat-icon purple mb-3" style="width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;">
+                        <i class="fas fa-wifi fa-lg"></i>
+                    </div>
+                    <h5 style="font-weight:700;">Offline Mode</h5>
+                    <p style="color:var(--text-secondary);font-size:0.9rem;">
+                        Requests stored locally when offline. Auto-sync when connectivity returns
+                        with queue tracking and progress indicators.
+                    </p>
+                </div>
+            </div>
+            <!-- Feature 6 -->
+            <div class="col-md-4">
+                <div class="card-resq h-100 animate-card">
+                    <div class="stat-icon cyan mb-3" style="width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;">
+                        <i class="fas fa-file-pdf fa-lg"></i>
+                    </div>
+                    <h5 style="font-weight:700;">Reports & Analytics</h5>
+                    <p style="color:var(--text-secondary);font-size:0.9rem;">
+                        Generate PDF, CSV, and Excel reports. Interactive charts for incident trends,
+                        agency performance, and resource consumption.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Emergency Types -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 style="font-weight:800;font-size:2.2rem;">
+                Emergency <span class="text-orange">Types</span> Covered
+            </h2>
+        </div>
+        <div class="row g-3 justify-content-center">
+            {% set emergencies = [
+                ('🔥', 'Fire', 'red'),
+                ('🌊', 'Flood', 'blue'),
+                ('⚡', 'Earthquake', 'yellow'),
+                ('🚗', 'Road Accident', 'orange'),
+                ('🏥', 'Medical', 'green'),
+                ('🏚️', 'Building Collapse', 'purple'),
+                ('⛰️', 'Landslide', 'orange'),
+                ('🌀', 'Cyclone', 'cyan')
+            ] %}
+            {% for emoji, name, color in emergencies %}
+            <div class="col-6 col-md-3">
+                <div class="card-resq text-center p-3 animate-card">
+                    <div style="font-size:2.5rem;margin-bottom:8px;">{{ emoji }}</div>
+                    <div style="font-weight:600;color:var(--accent-{{ color }});">{{ name }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Login CTA -->
+{% if not session.get('user_id') %}
+<section class="py-5" style="background:linear-gradient(135deg, rgba(0,212,255,0.05), rgba(255,107,53,0.05));">
+    <div class="container text-center">
+        <h2 style="font-weight:800;font-size:2rem;margin-bottom:1rem;">
+            Ready to <span class="text-accent">Get Started</span>?
+        </h2>
+        <p class="text-muted-resq mb-4" style="max-width:500px;margin:0 auto;">
+            Login as a citizen to report emergencies, or as a responder to coordinate rescue operations.
+        </p>
+        <a href="/login" class="btn btn-resq btn-lg">
+            <i class="fas fa-rocket me-2"></i>Launch ResQLink
+        </a>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

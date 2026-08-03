@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-logo">
+            <h1><i class="fas fa-satellite-dish" style="-webkit-text-fill-color:var(--accent-blue);margin-right:8px;font-size:1.8rem;"></i>RESQLINK</h1>
+            <p>Multi Agency Disaster Coordination</p>
+        </div>
+
+        <!-- Tab Toggle: Login / Register -->
+        <ul class="nav nav-tabs-resq nav-tabs mb-3" id="authTabs">
+            <li class="nav-item flex-fill">
+                <button class="nav-link w-100 {% if not show_register %}active{% endif %}" data-bs-toggle="tab"
+                        data-bs-target="#loginTab" type="button">
+                    <i class="fas fa-sign-in-alt me-1"></i>Login
+                </button>
+            </li>
+            <li class="nav-item flex-fill">
+                <button class="nav-link w-100 {% if show_register %}active{% endif %}" data-bs-toggle="tab"
+                        data-bs-target="#registerTab" type="button">
+                    <i class="fas fa-user-plus me-1"></i>Register
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- ═══ LOGIN TAB ═══ -->
+            <div class="tab-pane fade {% if not show_register %}show active{% endif %}" id="loginTab">
+                <!-- Role Selector -->
+                <label class="form-label-resq">Select Role</label>
+                <div class="role-selector" id="role-selector">
+                    <div class="role-btn active" data-role="citizen" onclick="selectRole(this)">
+                        <i class="fas fa-user"></i>Citizen
+                    </div>
+                    <div class="role-btn" data-role="police" onclick="selectRole(this)">
+                        <i class="fas fa-shield-alt"></i>Police
+                    </div>
+                    <div class="role-btn" data-role="fire" onclick="selectRole(this)">
+                        <i class="fas fa-fire"></i>Fire Dept
+                    </div>
+                    <div class="role-btn" data-role="hospital" onclick="selectRole(this)">
+                        <i class="fas fa-hospital"></i>Hospital
+                    </div>
+                    <div class="role-btn" data-role="ndrf" onclick="selectRole(this)">
+                        <i class="fas fa-hard-hat"></i>NDRF
+                    </div>
+                    <div class="role-btn" data-role="district_admin" onclick="selectRole(this)">
+                        <i class="fas fa-landmark"></i>District
+                    </div>
+                    <div class="role-btn" data-role="administrator" onclick="selectRole(this)">
+                        <i class="fas fa-cog"></i>Admin
+                    </div>
+                </div>
+
+                <!-- Quick Credentials Display -->
+                <div class="card-resq p-2 mb-3" id="credentials-hint"
+                     style="font-size:0.78rem;background:rgba(0,212,255,0.05);border-color:rgba(0,212,255,0.2);">
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted-resq"><i class="fas fa-key me-1"></i>Demo Login:</span>
+                        <span>
+                            <strong class="text-accent" id="hint-username">citizen1</strong> /
+                            <strong class="text-accent" id="hint-password">citizen123</strong>
+                        </span>
+                    </div>
+                </div>
+
+                <form method="POST" action="/login" id="login-form">
+                    <div class="mb-3">
+                        <label class="form-label-resq">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text" style="background:var(--bg-input);border-color:var(--border-color);color:var(--text-muted);">
+                                <i class="fas fa-user"></i>
+                            </span>
+                            <input type="text" class="form-control form-control-resq" name="username"
+                                   id="login-username" placeholder="Enter username" required autocomplete="username">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label-resq">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text" style="background:var(--bg-input);border-color:var(--border-color);color:var(--text-muted);">
+                                <i class="fas fa-lock"></i>
+                            </span>
+                            <input type="password" class="form-control form-control-resq" name="password"
+                                   id="login-password" placeholder="Enter password" required autocomplete="current-password">
+                            <button type="button" class="input-group-text" onclick="togglePassword('login-password', this)"
+                                    style="background:var(--bg-input);border-color:var(--border-color);color:var(--text-muted);cursor:pointer;">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-resq w-100 py-2">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login to ResQLink
+                    </button>
+                </form>
+            </div>
+
+            <!-- ═══ REGISTER TAB ═══ -->
+            <div class="tab-pane fade {% if show_register %}show active{% endif %}" id="registerTab">
+                <form method="POST" action="/register">
+                    <div class="mb-3">
+                        <label class="form-label-resq">Full Name</label>
+                        <input type="text" class="form-control form-control-resq" name="full_name"
+                               placeholder="Enter your full name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-resq">Username</label>
+                        <input type="text" class="form-control form-control-resq" name="username"
+                               placeholder="Choose a username" required minlength="3" autocomplete="username">
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label-resq">Phone</label>
+                            <input type="tel" class="form-control form-control-resq" name="phone"
+                                   placeholder="Phone number">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label-resq">Email</label>
+                            <input type="email" class="form-control form-control-resq" name="email"
+                                   placeholder="Email address">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-resq">Password</label>
+                        <input type="password" class="form-control form-control-resq" name="password"
+                               placeholder="Min 6 characters" required minlength="6" autocomplete="new-password">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label-resq">Confirm Password</label>
+                        <input type="password" class="form-control form-control-resq" name="confirm_password"
+                               placeholder="Re-enter password" required autocomplete="new-password">
+                    </div>
+
+                    <button type="submit" class="btn btn-resq w-100 py-2">
+                        <i class="fas fa-user-plus me-2"></i>Register as Citizen
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="text-center mt-3">
+            <a href="/" style="font-size:0.85rem;color:var(--text-muted);">
+                <i class="fas fa-arrow-left me-1"></i>Back to Home
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const roleCredentials = {
+        citizen: { username: 'citizen1', password: 'citizen123' },
+        police: { username: 'police1', password: 'police123' },
+        fire: { username: 'fire1', password: 'fire123' },
+        hospital: { username: 'hospital1', password: 'hospital123' },
+        ndrf: { username: 'ndrf1', password: 'ndrf123' },
+        district_admin: { username: 'district1', password: 'district123' },
+        administrator: { username: 'admin', password: 'admin123' },
+    };
+
+    function selectRole(el) {
+        document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+        el.classList.add('active');
+        const role = el.dataset.role;
+        const creds = roleCredentials[role];
+        if (creds) {
+            document.getElementById('hint-username').textContent = creds.username;
+            document.getElementById('hint-password').textContent = creds.password;
+            document.getElementById('login-username').value = creds.username;
+            document.getElementById('login-password').value = creds.password;
+        }
+    }
+
+    function togglePassword(inputId, btn) {
+        const input = document.getElementById(inputId);
+        const icon = btn.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.className = 'fas fa-eye-slash';
+        } else {
+            input.type = 'password';
+            icon.className = 'fas fa-eye';
+        }
+    }
+</script>
+{% endblock %}

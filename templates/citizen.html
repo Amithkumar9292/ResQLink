@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+{% block title %}Citizen Portal{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="container-fluid px-4">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="section-header mb-0">
+                <h1 class="section-title">
+                    <i class="fas fa-hand-paper"></i> Citizen Portal
+                </h1>
+                <p class="section-subtitle">Report emergencies and track your requests</p>
+            </div>
+            <div class="d-flex gap-2 align-items-center">
+                <!-- Weather Widget -->
+                <div class="weather-widget d-none d-md-flex">
+                    <i class="fas {{ weather.icon }} weather-icon"></i>
+                    <div>
+                        <div class="weather-temp">{{ weather.temperature }}°C</div>
+                        <div class="weather-desc">{{ weather.condition }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <ul class="nav nav-tabs-resq nav-tabs mb-4" id="citizenTabs">
+            <li class="nav-item">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#sosTab">
+                    <i class="fas fa-exclamation-triangle me-1"></i>Emergency SOS
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#statusTab">
+                    <i class="fas fa-tasks me-1"></i>Request Status
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#reliefTab">
+                    <i class="fas fa-campground me-1"></i>Relief Centers
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#helplineTab">
+                    <i class="fas fa-phone me-1"></i>Helplines
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#historyTab">
+                    <i class="fas fa-history me-1"></i>History
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- ═══ SOS TAB ═══ -->
+            <div class="tab-pane fade show active" id="sosTab">
+                <div class="row g-4">
+                    <!-- SOS Form -->
+                    <div class="col-lg-7">
+                        <div class="card-resq">
+                            <h5 class="mb-3" style="font-weight:700;">
+                                <i class="fas fa-exclamation-circle text-red me-2"></i>Emergency SOS Request
+                            </h5>
+
+                            <form id="sos-form" enctype="multipart/form-data">
+                                <!-- Emergency Type Selector -->
+                                <label class="form-label-resq mb-2">Emergency Type *</label>
+                                <input type="hidden" name="emergency_type" id="sos-emergency-type" value="">
+
+                                <div class="row g-2 mb-4">
+                                    {% set types = [
+                                        ('Fire', 'fa-fire', '#ff4444'),
+                                        ('Flood', 'fa-water', '#00b4d8'),
+                                        ('Earthquake', 'fa-house-crack', '#ffd93d'),
+                                        ('Road Accident', 'fa-car-crash', '#ff6b35'),
+                                        ('Medical Emergency', 'fa-heartbeat', '#00c853'),
+                                        ('Building Collapse', 'fa-building', '#a855f7'),
+                                        ('Landslide', 'fa-mountain', '#795548'),
+                                        ('Cyclone', 'fa-wind', '#2196f3')
+                                    ] %}
+                                    {% for name, icon, color in types %}
+                                    <div class="col-6 col-sm-3">
+                                        <div class="emergency-type-card" data-type="{{ name }}">
+                                            <i class="fas {{ icon }}" style="color:{{ color }};"></i>
+                                            <span>{{ name }}</span>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+
+                                <!-- Description -->
+                                <div class="mb-3">
+                                    <label class="form-label-resq">Description</label>
+                                    <textarea class="form-control form-control-resq" name="description"
+                                              id="sos-description" rows="3"
+                                              placeholder="Describe the emergency situation..."></textarea>
+                                </div>
+
+                                <!-- Victims & Severity -->
+                                <div class="row g-3 mb-3">
+                                    <div class="col-6">
+                                        <label class="form-label-resq">Number of Victims</label>
+                                        <input type="number" class="form-control form-control-resq"
+                                               name="num_victims" id="sos-victims" value="1" min="1" max="999">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label-resq">Severity (1-10)</label>
+                                        <input type="range" class="form-range" name="severity"
+                                               id="sos-severity" min="1" max="10" value="5"
+                                               oninput="document.getElementById('severity-val').textContent=this.value">
+                                        <div class="text-center" style="font-size:0.85rem;">
+                                            <span id="severity-val" class="text-accent fw-bold">5</span>/10
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Location -->
+                                <div class="mb-3">
+                                    <label class="form-label-resq">
+                                        <i class="fas fa-map-marker-alt me-1"></i>Location
+                                    </label>
+                                    <input type="hidden" name="latitude" id="sos-latitude" value="28.6139">
+                                    <input type="hidden" name="longitude" id="sos-longitude" value="77.2090">
+                                    <input type="text" class="form-control form-control-resq" name="address"
+                                           id="sos-address" placeholder="Detecting your location..."
+                                           readonly>
+                                    <button type="button" class="btn btn-outline-resq btn-sm mt-2"
+                                            onclick="refreshLocation()">
+                                        <i class="fas fa-crosshairs me-1"></i>Refresh Location
+                                    </button>
+                                </div>
+
+                                <!-- Photo Upload -->
+                                <div class="mb-4">
+                                    <label class="form-label-resq">Photo (Optional)</label>
+                                    <input type="file" name="photo" id="sos-photo" accept="image/*"
+                                           style="display:none;">
+                                    <div class="photo-upload-area" id="photo-upload-area">
+                                        <i class="fas fa-camera"></i>
+                                        <p id="upload-text" style="margin:0;font-size:0.85rem;">
+                                            Click or drag photo here
+                                        </p>
+                                        <img id="photo-preview" class="photo-preview" style="display:none;"
+                                             alt="Preview">
+                                    </div>
+                                </div>
+
+                                <!-- Submit -->
+                                <button type="submit" class="btn btn-sos w-100">
+                                    <i class="fas fa-paper-plane me-2"></i>SEND SOS
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Offline Sync Panel -->
+                        <div class="card-resq mt-3" id="offline-sync-panel" style="display:none;">
+                            <h6 class="text-accent mb-2"><i class="fas fa-wifi me-2"></i>Offline Queue</h6>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span>Pending Requests: <strong id="offline-queue-count">0</strong></span>
+                                <span class="text-muted-resq">Last Sync: <span id="last-sync-time">Never</span></span>
+                            </div>
+                            <div class="progress progress-resq mb-2" id="sync-progress" style="display:none;">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated bg-info"
+                                     style="width:100%"></div>
+                            </div>
+                            <button class="btn btn-outline-resq btn-sm" onclick="syncOfflineQueue()">
+                                <i class="fas fa-sync me-1"></i>Sync Now
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Map -->
+                    <div class="col-lg-5">
+                        <div class="card-resq p-0">
+                            <div class="map-container" id="citizen-map" style="height:500px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══ REQUEST STATUS TAB ═══ -->
+            <div class="tab-pane fade" id="statusTab">
+                <div class="row g-4">
+                    {% for incident in incidents %}
+                    <div class="col-md-6">
+                        <div class="incident-card animate-card" onclick="viewIncident({{ incident.id }})"
+                             style="cursor:pointer;">
+                            <div class="incident-priority-bar priority-bar-{{ incident.priority_level|lower }}"></div>
+                            <div class="ps-3">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <h6 class="mb-0" style="font-weight:700;">
+                                            #{{ incident.id }} — {{ incident.emergency_type }}
+                                        </h6>
+                                        <small class="text-muted-resq">{{ incident.created_at }}</small>
+                                    </div>
+                                    <span class="badge badge-resq badge-{{ incident.priority_level|lower }}">
+                                        {{ incident.priority_level }}
+                                    </span>
+                                </div>
+                                <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:8px;">
+                                    {{ (incident.description or '')[:100] }}
+                                </p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="badge" style="background:var(--bg-input);color:var(--text-secondary);">
+                                        <i class="fas fa-circle me-1" style="font-size:0.5rem;"></i>
+                                        {{ incident.status }}
+                                    </span>
+                                    {% if incident.agency_name %}
+                                    <small class="text-accent">
+                                        <i class="fas fa-building me-1"></i>{{ incident.agency_name }}
+                                    </small>
+                                    {% endif %}
+                                </div>
+                                {% if incident.qr_code %}
+                                <div class="mt-2">
+                                    <img src="{{ url_for('static', filename=incident.qr_code) }}"
+                                         alt="QR" style="width:60px;border-radius:6px;">
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    {% if not incidents %}
+                    <div class="col-12 text-center py-5">
+                        <i class="fas fa-clipboard-check" style="font-size:4rem;color:var(--text-muted);"></i>
+                        <h5 class="mt-3" style="color:var(--text-muted);">No Active Requests</h5>
+                        <p style="color:var(--text-muted);">Submit an SOS to see your requests here</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- ═══ RELIEF CENTERS TAB ═══ -->
+            <div class="tab-pane fade" id="reliefTab">
+                <div class="row g-3">
+                    {% for center in relief_centers %}
+                    <div class="col-md-4">
+                        <div class="card-resq animate-card">
+                            <div class="d-flex align-items-center gap-3 mb-2">
+                                <div class="stat-icon {{ 'purple' if center.type == 'Relief Camp' else 'blue' if center.type == 'Shelter' else 'green' }}"
+                                     style="width:45px;height:45px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    <i class="fas {{ 'fa-campground' if center.type == 'Relief Camp' else 'fa-home' if center.type == 'Shelter' else 'fa-shield-alt' }}"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0" style="font-weight:700;">{{ center.name }}</h6>
+                                    <small class="text-muted-resq">{{ center.type }}</small>
+                                </div>
+                            </div>
+                            <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:8px;">
+                                <i class="fas fa-map-marker-alt me-1 text-accent"></i>{{ center.address }}
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span style="font-size:0.85rem;">
+                                    Capacity: <strong>{{ center.current_occupancy }}/{{ center.capacity }}</strong>
+                                </span>
+                                <span style="font-size:0.85rem;">
+                                    <i class="fas fa-phone me-1 text-cyan"></i>{{ center.phone }}
+                                </span>
+                            </div>
+                            <div class="progress progress-resq">
+                                {% set pct = (center.current_occupancy / center.capacity * 100) if center.capacity > 0 else 0 %}
+                                <div class="progress-bar {{ 'bg-danger' if pct > 80 else 'bg-warning' if pct > 50 else 'bg-success' }}"
+                                     style="width:{{ pct|int }}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- ═══ HELPLINE TAB ═══ -->
+            <div class="tab-pane fade" id="helplineTab">
+                <div class="row g-3">
+                    {% for helpline in helplines %}
+                    <div class="col-md-4 col-sm-6">
+                        <div class="helpline-card animate-card">
+                            <div class="helpline-icon">
+                                <i class="fas {{ 'fa-phone-alt' if helpline.category == 'Emergency' else 'fa-cloud-showers-heavy' if helpline.category == 'Disaster' else 'fa-user-shield' if helpline.category == 'Safety' else 'fa-medkit' }}"></i>
+                            </div>
+                            <div>
+                                <div class="helpline-name">{{ helpline.name }}</div>
+                                <div class="helpline-number">{{ helpline.number }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- ═══ HISTORY TAB ═══ -->
+            <div class="tab-pane fade" id="historyTab">
+                <div id="citizen-history-list">
+                    <div class="text-center py-5">
+                        <i class="fas fa-spinner fa-spin" style="font-size:2rem;color:var(--text-muted);"></i>
+                        <p class="mt-2 text-muted-resq">Loading history...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/citizen.js') }}"></script>
+{% endblock %}

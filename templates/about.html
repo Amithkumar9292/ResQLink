@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="container">
+        <!-- Hero -->
+        <div class="about-hero">
+            <div class="mb-3">
+                <span style="font-size:5rem;">🛡️</span>
+            </div>
+            <h1 style="font-size:3rem;font-weight:900;">
+                <span class="text-accent">ResQ</span>Link
+            </h1>
+            <p style="font-size:1.2rem;color:var(--text-secondary);max-width:600px;margin:0.5rem auto 0;">
+                Multi Agency Disaster Coordination System
+            </p>
+            <p style="color:var(--text-muted);margin-top:10px;">Version 1.0.0</p>
+        </div>
+
+        <!-- About Description -->
+        <div class="row justify-content-center mb-5">
+            <div class="col-lg-8">
+                <div class="card-glass p-4">
+                    <h4 class="text-accent mb-3"><i class="fas fa-info-circle me-2"></i>About the Project</h4>
+                    <p style="color:var(--text-secondary);line-height:1.8;">
+                        ResQLink is a comprehensive software-based disaster coordination platform that connects
+                        citizens with emergency response agencies in real-time. It features AI-powered priority
+                        scoring, automatic nearest-agency assignment using the Haversine formula, live incident
+                        tracking on interactive maps, and multi-format report generation.
+                    </p>
+                    <p style="color:var(--text-secondary);line-height:1.8;">
+                        The system supports 7 user roles (Citizen, Police, Fire Department, Hospital, NDRF,
+                        District Admin, Administrator) with role-based access control. All hardware components
+                        are fully simulated in software — no Arduino, Raspberry Pi, GPS modules, or IoT sensors
+                        are required.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tech Stack -->
+        <div class="text-center mb-4">
+            <h3 style="font-weight:800;"><i class="fas fa-code text-accent me-2"></i>Technology Stack</h3>
+        </div>
+        <div class="text-center mb-5">
+            {% set techs = [
+                ('Python 3.12', 'fa-python', 'python'),
+                ('Flask', 'fa-flask', 'flask'),
+                ('SQLite', 'fa-database', 'database'),
+                ('HTML5', 'fa-html5', 'html5'),
+                ('CSS3', 'fa-css3-alt', 'css3'),
+                ('JavaScript', 'fa-js', 'javascript'),
+                ('Bootstrap 5', 'fa-bootstrap', 'bootstrap'),
+                ('Leaflet.js', 'fa-map', 'map'),
+                ('Chart.js', 'fa-chart-bar', 'chart'),
+                ('Font Awesome', 'fa-font-awesome', 'font-awesome'),
+                ('ReportLab', 'fa-file-pdf', 'pdf'),
+                ('OpenPyXL', 'fa-file-excel', 'excel'),
+                ('QRCode', 'fa-qrcode', 'qr')
+            ] %}
+            {% for name, icon, cls in techs %}
+            <span class="tech-badge">
+                <i class="fas {{ icon }} text-accent"></i> {{ name }}
+            </span>
+            {% endfor %}
+        </div>
+
+        <!-- Features Grid -->
+        <div class="text-center mb-4">
+            <h3 style="font-weight:800;"><i class="fas fa-star text-orange me-2"></i>Key Features</h3>
+        </div>
+        <div class="feature-grid mb-5">
+            {% set features = [
+                ('AI Priority Scoring', 'Local AI engine classifies emergencies based on type, victims, severity, time, and weather conditions.', 'fa-brain', 'blue'),
+                ('Live Disaster Map', 'Interactive Leaflet map with custom markers for incidents, agencies, hospitals, relief camps, and safe zones.', 'fa-map-marked-alt', 'green'),
+                ('Automatic Assignment', 'Haversine distance formula finds the nearest appropriate agency for each emergency type.', 'fa-bolt', 'orange'),
+                ('Multi-Agency Response', 'Unified dashboard for Police, Fire, Hospital, and NDRF with mission workflow tracking.', 'fa-shield-alt', 'red'),
+                ('Offline Mode', 'Requests queued in localStorage when offline, auto-synced when connectivity returns.', 'fa-wifi', 'purple'),
+                ('Report Generation', 'Export comprehensive PDF, CSV, and Excel reports with incident data and statistics.', 'fa-file-pdf', 'cyan'),
+                ('QR Code Emergency ID', 'Each incident gets a unique QR code for quick identification during rescue operations.', 'fa-qrcode', 'yellow'),
+                ('Real-time Notifications', 'Simulated email and SMS notifications with in-app notification center.', 'fa-bell', 'blue'),
+                ('Disaster Simulation', 'Admin can trigger simulated disasters to test the system response and coordination.', 'fa-cloud-showers-heavy', 'orange')
+            ] %}
+            {% for title, desc, icon, color in features %}
+            <div class="card-resq animate-card">
+                <div class="stat-icon {{ color }} mb-3" style="width:45px;height:45px;border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                    <i class="fas {{ icon }}"></i>
+                </div>
+                <h6 style="font-weight:700;">{{ title }}</h6>
+                <p style="color:var(--text-secondary);font-size:0.85rem;margin-bottom:0;">{{ desc }}</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Default Logins -->
+        <div class="row justify-content-center mb-5">
+            <div class="col-lg-8">
+                <div class="card-resq">
+                    <h5 class="mb-3" style="font-weight:700;">
+                        <i class="fas fa-key text-accent me-2"></i>Default Login Credentials
+                    </h5>
+                    <div class="table-responsive">
+                        <table class="table table-resq mb-0">
+                            <thead>
+                                <tr><th>Role</th><th>Username</th><th>Password</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><i class="fas fa-user me-1 text-accent"></i> Citizen</td><td class="font-monospace">citizen1</td><td class="font-monospace">citizen123</td></tr>
+                                <tr><td><i class="fas fa-shield-alt me-1 text-accent"></i> Police</td><td class="font-monospace">police1</td><td class="font-monospace">police123</td></tr>
+                                <tr><td><i class="fas fa-fire me-1 text-orange"></i> Fire Dept</td><td class="font-monospace">fire1</td><td class="font-monospace">fire123</td></tr>
+                                <tr><td><i class="fas fa-hospital me-1 text-green"></i> Hospital</td><td class="font-monospace">hospital1</td><td class="font-monospace">hospital123</td></tr>
+                                <tr><td><i class="fas fa-hard-hat me-1 text-yellow"></i> NDRF</td><td class="font-monospace">ndrf1</td><td class="font-monospace">ndrf123</td></tr>
+                                <tr><td><i class="fas fa-landmark me-1 text-purple"></i> District Admin</td><td class="font-monospace">district1</td><td class="font-monospace">district123</td></tr>
+                                <tr><td><i class="fas fa-cog me-1 text-cyan"></i> Administrator</td><td class="font-monospace">admin</td><td class="font-monospace">admin123</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
